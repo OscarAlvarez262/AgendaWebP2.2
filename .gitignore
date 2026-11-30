@@ -5,3 +5,9 @@ conexion.php
 # Sistema
 .DS_Store
 Thumbs.db
+
+# IDE / artefactos locales
+.vs/
+
+# Paquetes grandes / temporales
+*.tar.gz
