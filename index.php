@@ -181,6 +181,31 @@ $mysqli->close();
             </div>
         <?php endif; ?>
 
+        <?php if (isset($_GET['importado'])): ?>
+            <div class="alert alert--ok" role="status">
+                Respaldo JSON importado: <?= (int) $_GET['importado'] ?> evento<?= (int) $_GET['importado'] === 1 ? '' : 's' ?> cargado<?= (int) $_GET['importado'] === 1 ? '' : 's' ?>.
+                <?php if (isset($_GET['import_omitidos'])): ?>
+                    (<?= (int) $_GET['import_omitidos'] ?> omitido<?= (int) $_GET['import_omitidos'] === 1 ? '' : 's' ?> por formato/categoría.)
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if (isset($_GET['import_error'])): ?>
+            <div class="alert alert--error" role="alert">
+                <?php
+                $errImport = (string) $_GET['import_error'];
+                $msgsImport = [
+                    'archivo' => 'Selecciona un archivo JSON válido para importar.',
+                    'vacio'   => 'El archivo está vacío. Tus eventos no cambiaron.',
+                    'json'    => 'El archivo no contiene JSON válido. Tus eventos no cambiaron.',
+                    'formato' => 'El JSON no tiene el formato esperado de eventos. Tus eventos no cambiaron.',
+                    'db'      => 'No se pudo importar el respaldo por un error del servidor. Intenta de nuevo.',
+                ];
+                echo e($msgsImport[$errImport] ?? 'No se pudo importar el archivo. Tus eventos no cambiaron.');
+                ?>
+            </div>
+        <?php endif; ?>
+
         <div class="page__header">
             <div>
                 <h1 class="page__title">Mis eventos</h1>
@@ -193,9 +218,19 @@ $mysqli->close();
                 </p>
             </div>
 
-            <a href="registrar.php" class="btn-primary">
-                + Nuevo evento
-            </a>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <a href="exportar_json.php" class="btn-secondary">Exportar JSON</a>
+
+                <form action="importar_json.php" method="post" enctype="multipart/form-data" style="margin:0;">
+                    <label class="btn-secondary" style="cursor:pointer;margin:0;">
+                        Importar JSON
+                        <input type="file" name="archivo" accept=".json,application/json" hidden
+                               onchange="if(this.value){if(confirm('Esto reemplazará todos tus eventos actuales por los del archivo JSON. ¿Deseas continuar?')){this.form.submit();} this.value='';}">
+                    </label>
+                </form>
+
+                <a href="registrar.php" class="btn-primary">+ Nuevo evento</a>
+            </div>
         </div>
 
         <p class="resumen">
